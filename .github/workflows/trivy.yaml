@@ -1,0 +1,28 @@
+name: Trivy
+# Scans the repo's lockfiles, manifests and IaC with arsenal's reusable
+# trivy fs scan on every PR. Sets the `trivy` commit status and keeps one
+# PR comment. Blocks CRITICAL/HIGH findings with a fix across the whole repo.
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - labeled
+      - unlabeled
+permissions:
+  contents: read
+jobs:
+  trivy:
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    uses: headout/arsenal/.github/workflows/trivy-pr-scan.yaml@main
+    with:
+      profile: service
+      gate: all
+      fail-severity: CRITICAL,HIGH
+      report-severity: CRITICAL,HIGH,MEDIUM,LOW,UNKNOWN
+      enforce: true
